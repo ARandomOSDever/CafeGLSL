@@ -42,6 +42,7 @@ public:
         VERTEX_SHADER,
         GEOMETRY_SHADER,
         PIXEL_SHADER,
+        COMPUTE_SHADER
     };
 
 	CafeGLSLCompiler();
@@ -53,10 +54,11 @@ public:
 
     void GetVertexShaderRegs(VSRegs& vsRegs);
     void GetPixelShaderRegs(PSRegs& psRegs);
+    //void GetComputeShaderRegs(PSRegs& psRegs);
 
     void GetVertexShaderVars(GX2VertexShader *vs);
     void GetPixelShaderVars(GX2PixelShader* ps);
-
+    void GetComputeShaderVars(GX2ComputeShader* cs);
 
 
     void CleanupCurrentProgram();

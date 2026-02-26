@@ -296,4 +296,35 @@ struct GX2Texture
     uint32_t regs[5];
 };
 
+struct GX2ComputeShader
+{
+   uint32_t regs[12];
+
+   uint32_t size;
+   void *program;
+
+   uint32_t uniformBlockCount;
+   GX2UniformBlock *uniformBlocks;
+
+   uint32_t uniformVarCount;
+   GX2UniformVar *uniformVars;
+
+   uint32_t initialValueCount;
+   GX2UniformInitialValue *initialValues;
+
+   uint32_t loopVarCount;
+   GX2LoopVar *loopVars;
+
+   uint32_t samplerVarCount;
+   GX2SamplerVar *samplerVars;
+
+   uint32_t workgroupSizeX;
+   uint32_t workgroupSizeY;
+   uint32_t workgroupSizeZ;
+   BOOL over64Mode;
+   uint32_t numWavesPerSimd;
+
+   GX2RBuffer gx2rBuffer;
+};
+
 #endif

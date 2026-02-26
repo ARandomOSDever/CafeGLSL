@@ -147,6 +147,8 @@ pipe_shader_type GetMesaShaderType(CafeGLSLCompiler::SHADER_TYPE shaderType)
 		return MESA_SHADER_GEOMETRY;
 	case CafeGLSLCompiler::SHADER_TYPE::PIXEL_SHADER:
 		return MESA_SHADER_FRAGMENT;
+    case CafeGLSLCompiler::SHADER_TYPE::COMPUTE_SHADER:
+		return MESA_SHADER_COMPUTE;
 	}
 	assert(false);
 	return MESA_SHADER_VERTEX;
@@ -1459,6 +1461,21 @@ void CafeGLSLCompiler::GetPixelShaderVars(GX2PixelShader* ps)
     ps->samplerVars = shaderIoInfo.samplerVars;
     ps->loopVarCount = shaderIoInfo.loopVarCount;
     ps->loopVars = shaderIoInfo.loopVars;
+}
+
+void CafeGLSLCompiler::GetComputeShaderVars(GX2ComputeShader* cs)
+{
+    CafeShaderIOInfo shaderIoInfo;
+    GetShaderIOInfo(shaderIoInfo);
+    assert(shaderIoInfo.attribVarCount == 0);
+    cs->uniformBlockCount = shaderIoInfo.uniformBlockCount;
+    cs->uniformBlocks = shaderIoInfo.uniformBlocks;
+    cs->uniformVarCount = shaderIoInfo.uniformVarCount;
+    cs->uniformVars = shaderIoInfo.uniformVars;
+    cs->samplerVarCount = shaderIoInfo.samplerVarCount;
+    cs->samplerVars = shaderIoInfo.samplerVars;
+    cs->loopVarCount = shaderIoInfo.loopVarCount;
+    cs->loopVars = shaderIoInfo.loopVars;
 }
 
 /*

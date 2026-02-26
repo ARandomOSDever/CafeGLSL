@@ -162,6 +162,47 @@ GX2PixelShader* _CompilePixelShader(const char* shaderSource, char* infoLogOut, 
     return ps;
 }
 
+GX2ComputeShader* _CompileComputeShader(const char* shaderSource, char* infoLogOut, int infoLogMaxLength, GLSL_COMPILER_FLAG flags)
+{
+    if(!_CompileShader(shaderSource, CafeGLSLCompiler::SHADER_TYPE::PIXEL_SHADER, infoLogOut, infoLogMaxLength))
+        return nullptr;
+    GX2ComputeShader* cs = (GX2ComputeShader*)malloc(sizeof(GX2ComputeShader));
+    memset(cs, 0, sizeof(GX2ComputeShader));
+    // init program data
+    uint32_t* programPtr;
+    uint32_t programSize;
+    s_compiler->GetShaderBytecode(programPtr, programSize);
+    cs->program = aligned_alloc(0x100, programSize);
+    memcpy(cs->program, programPtr, programSize);
+    cs->size = programSize;
+// #ifdef __WUT__
+//     GX2Invalidate(GX2_INVALIDATE_MODE_CPU_SHADER, ps->program, ps->size);
+// #endif
+    //cs->mode = GX2_SHADER_MODE_UNIFORM_BLOCK;
+    // set regs
+    CafeGLSLCompiler::PSRegs psRegs;
+    s_compiler->GetPixelShaderRegs(psRegs);
+    memcpy(&cs->regs, &psRegs, sizeof(psRegs));
+    // set vars (uniform locations etc)
+    s_compiler->GetComputeShaderVars(cs);
+    // get disassembly if requested
+    if(flags & GLSL_COMPILER_FLAG_GENERATE_DISASSEMBLY)
+    {
+        s_compiler->PrintShaderDisassembly();
+    }
+    // clean up
+    s_compiler->CleanupCurrentProgram();
+    // DEBUG
+    /*
+    DebugLog("_CompilePixelShader debug printing regs:");
+    for(int i=0; i<sizeof(CafeGLSLCompiler::PSRegs)/4; i++)
+    {
+		DebugLog("0x%02x: %08x", i*4, ((unsigned int*)&ps->regs)[i]);		
+	}
+     */
+    return cs;
+}
+
 void _FreeVertexShader(GX2VertexShader* shader)
 {
     for(uint32_t i=0; i<shader->uniformBlockCount; i++)
@@ -183,6 +224,23 @@ void _FreeVertexShader(GX2VertexShader* shader)
 }
 
 void _FreePixelShader(GX2PixelShader* shader)
+{
+    for(uint32_t i=0; i<shader->uniformBlockCount; i++)
+        free((void*)shader->uniformBlocks[i].name);
+    free(shader->uniformBlocks);
+    for(uint32_t i=0; i<shader->uniformVarCount; i++)
+        free((void*)shader->uniformVars[i].name);
+    free(shader->uniformVars);
+    free(shader->initialValues);
+    free(shader->loopVars);
+    for(uint32_t i=0; i<shader->samplerVarCount; i++)
+        free((void*)shader->samplerVars[i].name);
+    free(shader->samplerVars);
+    free(shader->program);
+    free(shader);
+}
+
+void _FreeComputeShader(GX2ComputeShader* shader)
 {
     for(uint32_t i=0; i<shader->uniformBlockCount; i++)
         free((void*)shader->uniformBlocks[i].name);
@@ -228,6 +286,11 @@ extern "C"
     API_EXPORT GX2PixelShader* CompilePixelShader(const char* shaderSource, char* infoLogOut, int infoLogMaxLength, GLSL_COMPILER_FLAG flags)
     {
        return _CompilePixelShader(shaderSource, infoLogOut, infoLogMaxLength, flags);
+    }
+
+    API_EXPORT GX2ComputeShader* CompileComputeShader(const char* shaderSource, char* infoLogOut, int infoLogMaxLength, GLSL_COMPILER_FLAG flags)
+    {
+       return _CompileComputeShader(shaderSource, infoLogOut, infoLogMaxLength, flags);
     }
 
     API_EXPORT void FreeVertexShader(GX2VertexShader* shader)

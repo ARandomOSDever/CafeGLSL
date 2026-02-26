@@ -23,6 +23,7 @@ enum GLSL_COMPILER_FLAG
 
 inline GX2VertexShader* (*GLSL_CompileVertexShader)(const char* shaderSource, char* infoLogOut, int infoLogMaxLength, GLSL_COMPILER_FLAG flags);
 inline GX2PixelShader* (*GLSL_CompilePixelShader)(const char* shaderSource, char* infoLogOut, int infoLogMaxLength, GLSL_COMPILER_FLAG flags);
+inline GX2ComputeShader* (*GLSL_CompileComputeShader)(const char* shaderSource, char* infoLogOut, int infoLogMaxLength, GLSL_COMPILER_FLAG flags);
 inline void (*GLSL_FreeVertexShader)(GX2VertexShader* shader);
 inline void (*GLSL_FreePixelShader)(GX2PixelShader* shader);
 inline void (*__GLSL_DestroyGLSLCompiler)();
@@ -34,6 +35,7 @@ extern "C"
     void DestroyGLSLCompiler();
     GX2VertexShader* CompileVertexShader(const char* shaderSource, char* infoLogOut, int infoLogMaxLength, GLSL_COMPILER_FLAG flags);
     GX2PixelShader* CompilePixelShader(const char* shaderSource, char* infoLogOut, int infoLogMaxLength, GLSL_COMPILER_FLAG flags);
+    GX2ComputeShader* CompileComputeShader(const char* shaderSource, char* infoLogOut, int infoLogMaxLength, GLSL_COMPILER_FLAG flags);
     void FreeVertexShader(GX2VertexShader* shader);
     void FreePixelShader(GX2PixelShader* shader);
 };
@@ -64,6 +66,7 @@ static inline bool GLSL_Init()
     _InitGLSLCompiler = InitGLSLCompiler;
     GLSL_CompileVertexShader = CompileVertexShader;
     GLSL_CompilePixelShader = CompilePixelShader;
+    GLSL_CompileComputeShader = CompileComputeShader;
     GLSL_FreeVertexShader = FreeVertexShader;
     GLSL_FreePixelShader = FreePixelShader;
     __GLSL_DestroyGLSLCompiler = DestroyGLSLCompiler;

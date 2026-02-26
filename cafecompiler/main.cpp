@@ -114,6 +114,25 @@ GX2VertexShader *CompileVertexShader(const std::string &shaderSource, const std:
     return vs;
 }
 
+GX2ComputeShader *CompileComputeShader(const std::string &shaderSource, const std::string &shaderFile, bool printAssembly)
+{
+    char infoLogBuffer[1024];
+    std::cout << "Compiling compute shader: " << shaderFile << "\n";
+    uint64_t storedStdErr = printAssembly ? HookStdErrToStdOut() : 0;
+    GX2ComputeShader *cs = GLSL_CompileComputeShader(shaderSource.c_str(), infoLogBuffer, 1024, printAssembly ? GLSL_COMPILER_FLAG_GENERATE_DISASSEMBLY : GLSL_COMPILER_FLAG_NONE);
+    if (printAssembly)
+        RestoreStdErrHook(storedStdErr);
+
+    //if (!vs)
+    {
+        std::cerr << "Shader " << shaderFile << " failed to compile:\n";
+        std::cerr << "Error:\n"
+                  << infoLogBuffer << "\n";
+        exit(-2);
+    }
+    //return vs;
+}
+
 int main(int argc, char *argv[])
 {
     if (argc < 2)
@@ -152,6 +171,20 @@ int main(int argc, char *argv[])
             }
         }
         else if (strcmp(argv[i], "-ps") == 0 || strcmp(argv[i], "-vs") == 0)
+        {
+            if (i + 1 < argc)
+            {
+                shaders.emplace_back(argv[i], argv[i + 1]);
+                ++i;
+            }
+            else
+            {
+                std::cerr << "Missing file argument for " << argv[i] << "\n";
+                PrintUsage();
+                return -1;
+            }
+        }
+        else if (strcmp(argv[i], "-cs") == 0 || strcmp(argv[i], "-vs") == 0)
         {
             if (i + 1 < argc)
             {
@@ -210,6 +243,11 @@ int main(int argc, char *argv[])
         {
             GX2VertexShader *vs = CompileVertexShader(shaderSource, shaderFile, printAssembly);
             gshFile.vertexShaders.push_back(*vs);
+        }
+        else if (shaderType == "-cs")
+        {
+            GX2ComputeShader *cs = CompileComputeShader(shaderSource, shaderFile, printAssembly);
+            //gshFile.vertexShaders.push_back(*vs);
         }
         else
         {
